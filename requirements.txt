@@ -1,0 +1,10 @@
+numpy>=1.26.0
+pandas>=2.1.0
+torch>=2.0.0
+transformers>=4.35.0
+sentence-transformers>=2.2.0
+chromadb>=0.4.15
+streamlit>=1.28.0
+nougat-ocr>=0.1.0
+pymupdf>=1.23.0
+markdown>=3.5.0

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学术论文RAG系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .query-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .query-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+        
+        .query-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .intro {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .feature h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .feature p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        /* 查询配置样式 */
+        .query-config {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .config-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .config-select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .config-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* 示例查询样式 */
+        .example-queries {
+            margin-top: 20px;
+        }
+        
+        .example-label {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .examples {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .example-btn {
+            background: #f0f4ff;
+            color: #667eea;
+            border: 1px solid #d0daff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .example-btn:hover {
+            background: #e3e8ff;
+            border-color: #b3c1ff;
+            transform: translateY(-1px);
+        }
+        
+        .example-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+    <script>
+        // 设置示例查询
+        function setExampleQuery(query) {
+            document.querySelector('textarea[name="query"]').value = query;
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>🌊 学术论文RAG系统</h1>
+        <p class="intro">基于稀疏流场重建的学术论文智能检索与问答系统</p>
+        
+        <form class="query-form" action="/query" method="post">
+            <textarea 
+                class="query-input" 
+                name="query" 
+                placeholder="请输入您的问题，例如：'稀疏流场重建的主要方法有哪些？'" 
+                required
+            ></textarea>
+            
+            <!-- 查询配置选项 -->
+            <div class="query-config">
+                <div class="config-group">
+                    <label for="top_k">检索结果数量：</label>
+                    <select name="top_k" id="top_k" class="config-select">
+                        <option value="3">3</option>
+                        <option value="5" selected>5</option>
+                        <option value="8">8</option>
+                        <option value="10">10</option>
+                    </select>
+                </div>
+                <div class="config-group">
+                    <label for="max_context_level">上下文层级：</label>
+                    <select name="max_context_level" id="max_context_level" class="config-select">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 示例查询 -->
+            <div class="example-queries">
+                <p class="example-label">示例查询：</p>
+                <div class="examples">
+                    <button type="button" class="example-btn" onclick="setExampleQuery('稀疏流场重建的主要方法有哪些？')">
+                        稀疏流场重建的主要方法
+                    </button>
+                    <button type="button" class="example-btn" onclick="setExampleQuery('T2F方法在流场重建中的应用')">
+                        T2F方法的应用
+                    </button>
+                    <button type="button" class="example-btn" onclick="setExampleQuery('物理信息神经网络在流场重建中的优势')">
+                        PINN的优势
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">📚 查询</button>
+        </form>
+        
+        <div class="features">
+            <div class="feature">
+                <h3>🔍 精准检索</h3>
+                <p>混合检索（密集+稀疏）结合RRF融合，提供更精准的检索结果</p>
+            </div>
+            <div class="feature">
+                <h3>📝 内联引用</h3>
+                <p>所有回答均包含准确的引用来源，支持溯源查看</p>
+            </div>
+            <div class="feature">
+                <h3>🤖 智能问答</h3>
+                <p>基于大语言模型，提供自然流畅的学术问答体验</p>
+            </div>
+            <div class="feature">
+                <h3>🔒 幻觉防控</h3>
+                <p>严格的幻觉检测机制，确保回答完全基于论文内容</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
